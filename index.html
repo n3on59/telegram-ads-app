@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+  <meta charset="UTF-8">
+  <title>سیستم آگهی ساده</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; background: #f8f8f8; direction: rtl; padding: 30px; }
+    input, textarea { width: 90%; margin: 5px 0; padding: 8px; }
+    button { margin: 5px; padding: 10px 20px; cursor: pointer; }
+    .ad { background: white; border-radius: 10px; padding: 10px; margin: 10px auto; width: 90%; box-shadow: 0 2px 4px rgba(0,0,0,0.1); text-align: right; }
+  </style>
+</head>
+<body>
+  <h2>سیستم آگهی 🏠</h2>
+
+  <div id="main">
+    <button onclick="showAddForm()">ثبت آگهی جدید</button>
+    <button onclick="showAds()">مشاهده آگهی‌ها</button>
+  </div>
+
+  <div id="addForm" style="display:none;">
+    <h3>ثبت آگهی جدید</h3>
+    <input id="title" placeholder="عنوان آگهی">
+    <textarea id="desc" placeholder="توضیحات"></textarea>
+    <br>
+    <button onclick="saveAd()">ذخیره</button>
+    <button onclick="goHome()">بازگشت</button>
+  </div>
+
+  <div id="adsList" style="display:none;">
+    <h3>لیست آگهی‌ها</h3>
+    <div id="adsContainer"></div>
+    <button onclick="goHome()">بازگشت</button>
+  </div>
+
+  <script>
+    // ====== تغییر این خط با لینک سرور خودت ======
+    const API_BASE = "https://YOUR-SERVER-URL"; // مثال: https://my-local-ads-app.up.railway.app
+    // ============================================
+
+    function goHome() {
+      document.getElementById("main").style.display = "block";
+      document.getElementById("addForm").style.display = "none";
+      document.getElementById("adsList").style.display = "none";
+    }
+
+    function showAddForm() {
+      document.getElementById("main").style.display = "none";
+      document.getElementById("addForm").style.display = "block";
+    }
+
+    async function saveAd() {
+      const title = document.getElementById("title").value;
+      const desc = document.getElementById("desc").value;
+      if (!title.trim()) return alert("عنوان الزامی است");
+      const res = await fetch(`${API_BASE}/add`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({title, desc})
+      });
+      const data = await res.json();
+      alert(data.message || "ثبت شد!");
+      goHome();
+    }
+
+    async function showAds() {
+      document.getElementById("main").style.display = "none";
+      document.getElementById("adsList").style.display = "block";
+      const res = await fetch(`${API_BASE}/ads`);
+      const ads = await res.json();
+      const container = document.getElementById("adsContainer");
+      container.innerHTML = "";
+      if (ads.length === 0) {
+        container.innerHTML = "<p>هیچ آگهی‌ای وجود ندارد.</p>";
+      } else {
+        ads.forEach(ad => {
+          container.innerHTML += `<div class="ad"><h4>${ad.title}</h4><p>${ad.desc}</p></div>`;
+        });
+      }
+    }
+  </script>
+</body>
+</html>
